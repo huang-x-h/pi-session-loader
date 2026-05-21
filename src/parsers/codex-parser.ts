@@ -107,9 +107,8 @@ export function parseCodexSession(content: string[]): ParsedSession {
           // 忽略其他类型
           break;
       }
-    } catch (error) {
+    } catch {
       // 跳过无法解析的行
-      console.warn('Failed to parse line:', error);
     }
   }
 

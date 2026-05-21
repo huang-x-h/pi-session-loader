@@ -6,7 +6,7 @@ import { detectFileFormat, findCodexSessionById, findClaudeSessionById, SessionM
 import { parseCodexSession } from './parsers/codex-parser';
 import { parseClaudeJsonlSession } from './parsers/claude-jsonl-parser';
 import { parseClaudeExportSession } from './parsers/claude-export-parser';
-import { createSessionHeader, createMigrationNotice } from './converters/to-pi-format';
+import { createMigrationNotice } from './converters/to-pi-format';
 import type { SessionFormat, ParsedSession } from './types';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -64,8 +64,6 @@ async function handleSessionLoad(input: string, ctx: any): Promise<void> {
       ? findCodexSessionById(sessionId).map(p => ({ path: p, source: 'CodeX' as const, name: path.basename(p) }))
       : findAllSessionsById(sessionId);
 
-    console.log('[load-session] search matches:', matches);
-
     if (matches.length === 0) {
       ctx.ui.notify(`Session not found: ${sessionId}`, 'error');
       return;
@@ -73,12 +71,14 @@ async function handleSessionLoad(input: string, ctx: any): Promise<void> {
 
     if (matches.length === 1) {
       filePath = matches[0].path;
+    } else {
+      // TODO: 多匹配时让用户选择
+      filePath = matches[0].path;
     }
   } else {
     filePath = expandPath(sessionId);
   }
 
-  console.log('[load-session] filePath resolved to:', filePath);
   await loadSessionFromFile(filePath, ctx);
 }
 
@@ -92,8 +92,6 @@ async function loadSessionFromFile(filePath: string, ctx: any): Promise<void> {
     const format = await detectFileFormat(filePath);
     const session = await parseSession(filePath, format);
 
-    console.log('[load-session] parsed session, messages count:', session.messages.length);
-
     if (session.messages.length === 0) {
       ctx.ui.notify('No messages found in session', 'error');
       return;
@@ -106,19 +104,6 @@ async function loadSessionFromFile(filePath: string, ctx: any): Promise<void> {
       setup: async (sm: any) => {
         const now = new Date().toISOString();
         
-        // 添加导入说明消息
-        sm.appendMessage({
-          type: "message",
-          id: generateId(),
-          parentId: null,
-          timestamp: now,
-          message: {
-            role: "user",
-            content: [{ type: "text", text: `[Session Import] Importing from ${sourceName}\nSource: ${filePath}\nMessages: ${session.messages.length}` }],
-            timestamp: Date.now(),
-          },
-        });
-
         // 添加迁移提示
         sm.appendMessage({
           type: "message",
@@ -131,7 +116,6 @@ async function loadSessionFromFile(filePath: string, ctx: any): Promise<void> {
             timestamp: Date.now(),
           },
         });
-
 
         // 添加原始消息
         for (const msg of session.messages) {

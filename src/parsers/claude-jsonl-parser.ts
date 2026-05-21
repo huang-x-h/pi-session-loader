@@ -76,8 +76,8 @@ export function parseClaudeJsonlSession(content: string[]): ParsedSession {
           }
         }
       }
-    } catch (error) {
-      console.warn('Failed to parse line:', error);
+    } catch {
+      // 跳过无法解析的行
     }
   }
 
