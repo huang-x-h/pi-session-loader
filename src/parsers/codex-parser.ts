@@ -38,7 +38,7 @@ export function parseCodexSession(content: string[]): ParsedSession {
           const payload = entry.payload;
           
           // 处理 function_call（工具调用）
-          if (payload.type === 'function_call') {
+          if (payload.type === 'function_call' || payload.type === 'custom_tool_call') {
             const callId = payload.call_id || `tool_${Date.now()}`;
             const toolName = payload.name || 'unknown';
             
@@ -51,15 +51,15 @@ export function parseCodexSession(content: string[]): ParsedSession {
                 type: 'toolCall',
                 id: callId,
                 name: toolName,
-                arguments: typeof payload.arguments === 'string' 
-                  ? JSON.parse(payload.arguments) 
-                  : (payload.arguments || {}),
+                arguments: typeof payload.input === 'string' 
+                  ? { raw: payload.input }
+                  : (payload.input || {}),
               }],
               timestamp: new Date(entry.timestamp).getTime(),
             });
           }
           // 处理 function_call_output（工具结果）
-          else if (payload.type === 'function_call_output') {
+          else if (payload.type === 'function_call_output' || payload.type === 'custom_tool_call_output') {
             const callId = payload.call_id || '';
             const output = payload.output || '';
             const toolName = toolNameMap.get(callId) || 'unknown';
