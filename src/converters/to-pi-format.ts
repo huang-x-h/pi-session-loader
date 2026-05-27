@@ -8,6 +8,7 @@ import {
   ToolCallContent,
   PiMessage,
   PiSessionHeader,
+  SessionFormat,
 } from '../types';
 
 // ==================== 内容块转换 ====================
@@ -109,8 +110,11 @@ export function createSessionHeader(cwd: string): PiSessionHeader {
 /**
  * 创建迁移提示消息
  */
-export function createMigrationNotice(source: 'CodeX' | 'Claude Code' | 'Claude Code Export'): PiMessage {
+export function createMigrationNotice(source: SessionFormat | 'CodeX' | 'Claude Code' | 'Claude Code Export'): PiMessage {
   const notices: Record<string, string> = {
+    'codex-jsonl': '此会话从 CodeX 迁移而来。部分内容（如工具执行结果）可能不完整。',
+    'claude-jsonl': '此会话从 Claude Code 迁移而来。部分内容（如工具执行结果）可能不完整。',
+    'claude-export': '此会话从 Claude Code Export 文本迁移而来。文件内容不完整，工具调用结果为摘要形式。',
     'CodeX': '此会话从 CodeX 迁移而来。部分内容（如工具执行结果）可能不完整。',
     'Claude Code': '此会话从 Claude Code 迁移而来。部分内容（如工具执行结果）可能不完整。',
     'Claude Code Export': '此会话从 Claude Code Export 文本迁移而来。文件内容不完整，工具调用结果为摘要形式。',
@@ -118,7 +122,7 @@ export function createMigrationNotice(source: 'CodeX' | 'Claude Code' | 'Claude 
 
   return {
     role: 'user',
-    content: [{ type: 'text', text: notices[source] }],
+    content: [{ type: 'text', text: notices[source] || '此会话从外部导入。部分内容可能不完整。' }],
     timestamp: Date.now(),
   };
 }
