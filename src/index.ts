@@ -103,36 +103,17 @@ async function loadSessionFromFile(filePath: string, ctx: any): Promise<void> {
     const result = await ctx.newSession({
       setup: async (sm: any) => {
         try {
-          const now = new Date().toISOString();
-          let lastId: string | null = null;
-
           // 添加迁移提示
-          const migrationEntry = {
-            type: "message" as const,
-            id: generateId(),
-            parentId: null,
-            timestamp: now,
-            message: {
-              role: "user" as const,
-              content: [{ type: "text" as const, text: createMigrationNotice(format).content[0].text }],
-              timestamp: Date.now(),
-            },
+          const migrationMsg = {
+            role: "user" as const,
+            content: [{ type: "text" as const, text: createMigrationNotice(format).content[0].text }],
+            timestamp: Date.now(),
           };
-          sm.appendMessage(migrationEntry);
-          lastId = migrationEntry.id;
+          sm.appendMessage(migrationMsg);
 
-          // 添加原始消息，建立父子关系
-          for (let i = 0; i < session.messages.length; i++) {
-            const msg = session.messages[i];
-            const entry = {
-              type: "message" as const,
-              id: generateId(),
-              parentId: lastId,
-              timestamp: now,
-              message: msg,
-            };
-            sm.appendMessage(entry);
-            lastId = entry.id;
+          // 添加原始消息
+          for (const msg of session.messages) {
+            sm.appendMessage(msg);
           }
         } catch (err) {
           console.error('Session setup error:', err);

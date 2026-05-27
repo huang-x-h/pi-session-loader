@@ -66,6 +66,15 @@ export function parseClaudeJsonlSession(content: string[]): ParsedSession {
             role: 'assistant',
             content: assistantContent,
             timestamp: new Date(entry.timestamp).getTime(),
+            // 必需的 usage 字段 (PI FooterComponent 需要)
+            usage: {
+              input: 0,
+              output: 0,
+              cacheRead: 0,
+              cacheWrite: 0,
+              totalTokens: 0,
+              cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+            },
           });
         }
         

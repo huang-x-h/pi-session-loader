@@ -135,16 +135,21 @@ export function findClaudeSessionById(sessionId: string): string[] {
 
   const matches: string[] = [];
   
-  // 扫描 projects 目录下的所有 session 文件
-  const entries = fs.readdirSync(claudeProjectsDir, { withFileTypes: true });
-  
-  for (const entry of entries) {
-    const fullPath = path.join(claudeProjectsDir, entry.name);
+  // 递归扫描 projects 目录（包括子目录）
+  const scanDir = (dir: string) => {
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
     
-    if (entry.isFile() && entry.name.includes(sessionId) && entry.name.endsWith('.jsonl')) {
-      matches.push(fullPath);
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name);
+      
+      if (entry.isDirectory()) {
+        scanDir(fullPath);
+      } else if (entry.isFile() && entry.name.includes(sessionId) && entry.name.endsWith('.jsonl')) {
+        matches.push(fullPath);
+      }
     }
-  }
-  
+  };
+
+  scanDir(claudeProjectsDir);
   return matches;
 }

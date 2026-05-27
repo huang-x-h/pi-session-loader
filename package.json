@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "description": "Load CodeX and Claude Code sessions into PI",
   "main": "src/index.ts",
+  "files": [
+    "src"
+  ],
   "pi": {
     "extensions": [
       "./src/index.ts"

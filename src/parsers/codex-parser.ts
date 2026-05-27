@@ -69,6 +69,15 @@ export function parseCodexSession(content: string[]): ParsedSession {
                 arguments: arguments_,
               }],
               timestamp: new Date(entry.timestamp).getTime(),
+              // 必需的 usage 字段 (PI FooterComponent 需要)
+              usage: {
+                input: 0,
+                output: 0,
+                cacheRead: 0,
+                cacheWrite: 0,
+                totalTokens: 0,
+                cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+              },
             });
           }
           // 处理 function_call_output（工具结果）
@@ -110,6 +119,15 @@ export function parseCodexSession(content: string[]): ParsedSession {
                   role: 'assistant',
                   content: piContent,
                   timestamp: new Date(entry.timestamp).getTime(),
+                  // 必需的 usage 字段 (PI FooterComponent 需要)
+                  usage: {
+                    input: 0,
+                    output: 0,
+                    cacheRead: 0,
+                    cacheWrite: 0,
+                    totalTokens: 0,
+                    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+                  },
                 });
               }
             }
