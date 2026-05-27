@@ -18,7 +18,7 @@ export default function (pi: ExtensionAPI) {
 
     async handler(args: string | undefined, ctx) {
       let input = args?.trim();
-      
+
       // 如果没有参数，弹出输入框
       if (!input) {
         input = await ctx.ui.input({
@@ -31,7 +31,7 @@ export default function (pi: ExtensionAPI) {
           ctx.ui.notify('Cancelled', 'info');
           return;
         }
-        
+
         input = input.trim();
       }
 
@@ -104,7 +104,7 @@ async function loadSessionFromFile(filePath: string, ctx: any): Promise<void> {
       setup: async (sm: any) => {
         try {
           const now = new Date().toISOString();
-          
+
           // 添加迁移提示
           sm.appendMessage({
             type: "message",
@@ -136,7 +136,6 @@ async function loadSessionFromFile(filePath: string, ctx: any): Promise<void> {
       },
       withSession: async (newCtx: any) => {
         newCtx.ui.notify(`Session loaded: ${sessionName}`, 'info');
-        await newCtx.sendUserMessage('Please continue the work from the imported session.');
       },
     });
 
