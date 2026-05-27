@@ -45,15 +45,28 @@ export function parseCodexSession(content: string[]): ParsedSession {
             // 记录工具名
             toolNameMap.set(callId, toolName);
             
+            // function_call 使用 arguments, custom_tool_call 使用 input
+            const rawArgs = payload.type === 'function_call' ? payload.arguments : payload.input;
+            let arguments_: Record<string, unknown>;
+            
+            if (typeof rawArgs === 'string') {
+              try {
+                arguments_ = JSON.parse(rawArgs);
+              } catch {
+                // 对于无法解析为 JSON 的内容（如 patch 文本），保留为 raw 字符串
+                arguments_ = { raw: rawArgs };
+              }
+            } else {
+              arguments_ = rawArgs || {};
+            }
+            
             messages.push({
               role: 'assistant',
               content: [{
                 type: 'toolCall',
                 id: callId,
                 name: toolName,
-                arguments: typeof payload.input === 'string' 
-                  ? { raw: payload.input }
-                  : (payload.input || {}),
+                arguments: arguments_,
               }],
               timestamp: new Date(entry.timestamp).getTime(),
             });
