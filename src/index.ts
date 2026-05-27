@@ -19,7 +19,7 @@ export default function (pi: ExtensionAPI) {
     async handler(args: string | undefined, ctx) {
       let input = args?.trim();
 
-      // 如果没有参数，弹出输入框
+      // 如果没有参数,弹出输入框
       if (!input) {
         input = await ctx.ui.input({
           title: 'Load Session',
@@ -56,7 +56,7 @@ async function handleSessionLoad(input: string, ctx: any): Promise<void> {
     sessionId = sessionId.slice(7);
   }
 
-  // 如果是 session ID（无路径分隔符），查找对应文件
+  // 如果是 session ID(无路径分隔符),查找对应文件
   if (sessionId && !sessionId.includes('/') && !sessionId.includes('\\') && !sessionId.includes('.')) {
     const matches = source === 'Claude Code'
       ? findClaudeSessionById(sessionId).map(p => ({ path: p, source: 'Claude Code' as const, name: path.basename(p) }))
@@ -104,30 +104,35 @@ async function loadSessionFromFile(filePath: string, ctx: any): Promise<void> {
       setup: async (sm: any) => {
         try {
           const now = new Date().toISOString();
+          let lastId: string | null = null;
 
           // 添加迁移提示
-          sm.appendMessage({
-            type: "message",
+          const migrationEntry = {
+            type: "message" as const,
             id: generateId(),
             parentId: null,
             timestamp: now,
             message: {
-              role: "user",
-              content: [{ type: "text", text: createMigrationNotice(format).content[0].text }],
+              role: "user" as const,
+              content: [{ type: "text" as const, text: createMigrationNotice(format).content[0].text }],
               timestamp: Date.now(),
             },
-          });
+          };
+          sm.appendMessage(migrationEntry);
+          lastId = migrationEntry.id;
 
-          // 添加原始消息
+          // 添加原始消息，建立父子关系
           for (let i = 0; i < session.messages.length; i++) {
             const msg = session.messages[i];
-            sm.appendMessage({
-              type: "message",
+            const entry = {
+              type: "message" as const,
               id: generateId(),
-              parentId: null,
+              parentId: lastId,
               timestamp: now,
               message: msg,
-            });
+            };
+            sm.appendMessage(entry);
+            lastId = entry.id;
           }
         } catch (err) {
           console.error('Session setup error:', err);
