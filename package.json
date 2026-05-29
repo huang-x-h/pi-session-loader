@@ -12,15 +12,24 @@
     ]
   },
   "keywords": [
+    "pi-package",
     "pi",
     "extension",
     "session",
     "codex",
     "claude"
   ],
-  "author": "",
+  "author": "huang.xinghui",
   "license": "MIT",
+  "type": "module",
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-ai": "*",
+    "typebox": "*"
+  },
   "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.0.0",
     "vitest": "^4.1.7"
   }
 }
