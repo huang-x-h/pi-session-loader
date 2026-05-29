@@ -1,6 +1,6 @@
 {
   "name": "pi-session-loader",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Load CodeX and Claude Code sessions into PI",
   "main": "src/index.ts",
   "files": [
